@@ -403,6 +403,20 @@ let data = {
 };
 
 const STORAGE_KEY = 'groundwork-data-v3';
+/* Persist to the browser's localStorage. (The original window.storage API
+   only exists in a sandboxed environment; on a normal web page / GitHub Pages
+   it's undefined, so this shim provides the same get/set interface.) */
+if(!window.storage){
+  window.storage = {
+    async get(key){
+      const value = localStorage.getItem(key);
+      return value === null ? null : { value };
+    },
+    async set(key, value){
+      localStorage.setItem(key, value);
+    },
+  };
+}
 let saveTimer = null;
 /* ---------------- Lightweight SVG charts (no external libraries) ---------------- */
 function svgEl(tag, attrs){
